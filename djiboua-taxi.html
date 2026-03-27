@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Djiboua Taxi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #D72638;
+  --red-dark: #B01E2D;
+  --red-light: #FFE8EB;
+  --red-mid: #F5C0C7;
+  --white: #FFFFFF;
+  --off-white: #F8F8F8;
+  --light: #F0F0F0;
+  --light2: #E2E2E2;
+  --dark: #1A1A1A;
+  --gray: #9A9A9A;
+  --gray2: #C8C8C8;
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#D72638 0%,#7B0D1E 100%);
+  display:flex; justify-content:center; align-items:center;
+  min-height:100vh; padding:20px;
+}
+.phone {
+  width:390px; height:844px;
+  background:var(--white);
+  border-radius:48px;
+  overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,255,255,0.08);
+  position:relative;
+  display:flex; flex-direction:column;
+  flex-shrink:0;
+}
+.notch {
+  width:120px; height:34px;
+  background:#111;
+  border-radius:0 0 20px 20px;
+  position:absolute; top:0; left:50%;
+  transform:translateX(-50%); z-index:100;
+}
+.screen { display:none; flex-direction:column; height:100%; overflow:hidden; }
+.screen.active { display:flex; }
+
+/* ---- SPLASH ---- */
+#splash { background:var(--red); justify-content:center; align-items:center; gap:10px; }
+.splash-ring {
+  width:110px; height:110px;
+  background:rgba(255,255,255,0.15);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:52px;
+  margin-bottom:6px;
+  animation:bob 1.2s ease infinite alternate;
+}
+@keyframes bob { from{transform:translateY(0)} to{transform:translateY(-10px)} }
+.splash-logo { font-family:'Syne',sans-serif; font-size:34px; font-weight:800; color:#fff; letter-spacing:-1.5px; }
+.splash-tagline { font-size:12px; color:rgba(255,255,255,0.55); letter-spacing:3px; text-transform:uppercase; }
+.splash-loader {
+  width:56px; height:4px; background:rgba(255,255,255,0.25);
+  border-radius:4px; margin-top:28px; overflow:hidden; position:relative;
+}
+.splash-loader::after {
+  content:''; position:absolute; left:-56px; top:0; bottom:0; width:56px;
+  background:white; border-radius:4px;
+  animation:load 1.4s ease infinite;
+}
+@keyframes load { 0%{left:-56px} 100%{left:56px} }
+
+/* ---- ROLE SELECT ---- */
+#role-select { background:var(--white); }
+.role-hero {
+  height:290px; background:var(--red);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:32px 28px; position:relative; overflow:hidden;
+}
+.role-hero-glow {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 75% 25%, rgba(255,255,255,0.14) 0%, transparent 65%);
+}
+.role-hero-emoji { position:absolute; top:-5px; right:-15px; font-size:160px; opacity:0.1; line-height:1; }
+.role-hero h1 { font-family:'Syne',sans-serif; font-size:34px; font-weight:800; color:white; letter-spacing:-1.5px; line-height:1.05; z-index:1; }
+.role-hero p { font-size:14px; color:rgba(255,255,255,0.6); margin-top:8px; z-index:1; }
+.wave { height:32px; background:var(--white); border-radius:32px 32px 0 0; margin-top:-28px; }
+.role-btns { padding:4px 24px 40px; display:flex; flex-direction:column; gap:12px; flex:1; justify-content:center; }
+.role-btn {
+  padding:18px 20px; border-radius:18px; border:none;
+  font-family:'Syne',sans-serif; font-size:15px; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; gap:14px;
+  transition:transform 0.12s, box-shadow 0.2s; text-align:left;
+}
+.role-btn:active { transform:scale(0.97); }
+.role-btn.client { background:var(--red); color:white; box-shadow:0 8px 24px rgba(215,38,56,0.38); }
+.role-btn.driver { background:var(--off-white); color:var(--dark); border:1.5px solid var(--light2); }
+.rb-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.role-btn.client .rb-icon { background:rgba(255,255,255,0.2); }
+.role-btn.driver .rb-icon { background:var(--light2); }
+.rb-t { font-size:15px; font-weight:700; }
+.rb-s { font-size:12px; opacity:0.55; margin-top:1px; }
+.rb-arr { margin-left:auto; font-size:18px; opacity:0.4; }
+
+/* ---- CLIENT HOME ---- */
+#client-home { background:var(--off-white); }
+.ch-header { background:var(--red); padding:52px 24px 28px; position:relative; overflow:hidden; }
+.ch-header::after { content:''; position:absolute; bottom:-22px; left:0; right:0; height:44px; background:var(--off-white); border-radius:44px 44px 0 0; }
+.ch-row { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; }
+.ch-greet { color:rgba(255,255,255,0.65); font-size:13px; }
+.ch-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; margin-top:2px; }
+.ch-av { width:42px; height:42px; background:rgba(255,255,255,0.2); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; border:2px solid rgba(255,255,255,0.25); }
+.scroll { flex:1; overflow-y:auto; padding:28px 20px 20px; }
+.scroll::-webkit-scrollbar { display:none; }
+
+.map-box {
+  background:var(--white); border-radius:20px; height:198px;
+  position:relative; overflow:hidden; margin-bottom:18px;
+  box-shadow:0 3px 16px rgba(0,0,0,0.07); border:1px solid var(--light2);
+}
+.map-grid {
+  position:absolute; inset:0;
+  background-image:linear-gradient(rgba(215,38,56,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(215,38,56,0.06) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.map-rh { position:absolute; top:50%; left:0; right:0; height:10px; background:rgba(215,38,56,0.09); transform:translateY(-50%); border-radius:4px; }
+.map-rv { position:absolute; left:38%; top:0; bottom:0; width:10px; background:rgba(215,38,56,0.09); border-radius:4px; }
+.map-rh2 { position:absolute; top:28%; left:0; right:0; height:6px; background:rgba(0,0,0,0.04); border-radius:4px; }
+.map-pin { position:absolute; top:50%; left:50%; transform:translate(-50%,-65%); font-size:30px; filter:drop-shadow(0 3px 6px rgba(215,38,56,0.4)); animation:pin-float 2s ease infinite alternate; z-index:2; }
+@keyframes pin-float { from{transform:translate(-50%,-65%)} to{transform:translate(-50%,-78%)} }
+.map-t1 { position:absolute; font-size:19px; top:46%; animation:go-r 5s linear infinite; }
+.map-t2 { position:absolute; font-size:19px; top:64%; animation:go-l 7s linear infinite; }
+@keyframes go-r { 0%{left:3%} 100%{left:97%} }
+@keyframes go-l { 0%{left:92%} 100%{left:-6%} }
+.map-badge { position:absolute; bottom:10px; left:10px; background:var(--red); color:white; font-size:11px; font-weight:600; padding:4px 12px; border-radius:20px; letter-spacing:0.5px; }
+.map-count { position:absolute; top:10px; right:10px; background:white; color:var(--dark); font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+
+.card { background:var(--white); border-radius:20px; padding:20px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,0.055); border:1px solid var(--light2); }
+.card-lbl { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--gray); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+
+.price-row { display:flex; gap:10px; margin-bottom:16px; }
+.pchip { flex:1; padding:14px 6px; background:var(--off-white); border-radius:14px; text-align:center; cursor:pointer; border:2px solid transparent; transition:all 0.2s; }
+.pchip.sel { border-color:var(--red); background:var(--red-light); }
+.pchip .pa { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:var(--dark); }
+.pchip.sel .pa { color:var(--red); }
+.pchip .pl { font-size:10px; color:var(--gray); margin-top:2px; }
+
+.fw { position:relative; margin-bottom:10px; }
+.fi { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:15px; z-index:1; }
+.finput {
+  width:100%; background:var(--off-white); border:1.5px solid var(--light2);
+  border-radius:12px; padding:14px 14px 14px 42px;
+  color:var(--dark); font-family:'DM Sans',sans-serif; font-size:14px;
+  outline:none; transition:border-color 0.2s, background 0.2s;
+}
+.finput:focus { border-color:var(--red); background:white; }
+.finput::placeholder { color:var(--gray2); }
+
+.bag-row {
+  display:flex; align-items:center; gap:12px;
+  padding:13px 14px; background:var(--off-white);
+  border-radius:12px; cursor:pointer;
+  border:1.5px solid var(--light2); margin-top:10px;
+  transition:border-color 0.2s, background 0.2s;
+}
+.bag-row.on { border-color:var(--red); background:var(--red-light); }
+.bag-row .bi { font-size:20px; }
+.bag-texts { flex:1; }
+.bag-t { font-size:14px; color:var(--dark); font-weight:500; }
+.bag-s { font-size:11px; color:var(--gray); margin-top:1px; }
+.tgl { width:44px; height:24px; background:var(--light2); border-radius:12px; position:relative; transition:background 0.3s; flex-shrink:0; }
+.tgl.on { background:var(--red); }
+.tgl::after { content:''; position:absolute; width:18px; height:18px; background:white; border-radius:50%; top:3px; left:3px; transition:transform 0.3s; box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+.tgl.on::after { transform:translateX(20px); }
+
+.btn-main { width:100%; padding:17px; background:var(--red); border:none; border-radius:14px; font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:white; cursor:pointer; margin-top:14px; box-shadow:0 6px 20px rgba(215,38,56,0.35); transition:transform 0.1s; }
+.btn-main:active { transform:scale(0.98); }
+.back-link { text-align:center; margin-bottom:10px; }
+.back-link span { font-size:13px; color:var(--gray); cursor:pointer; text-decoration:underline; }
+
+/* ---- CONFIRM ---- */
+#confirm-screen { background:var(--off-white); }
+.conf-top { background:var(--red); padding:52px 24px 30px; position:relative; }
+.conf-top::after { content:''; position:absolute; bottom:-22px; left:0; right:0; height:44px; background:var(--off-white); border-radius:44px 44px 0 0; }
+.conf-top-row { display:flex; align-items:center; gap:12px; }
+.bk { width:38px; height:38px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; color:white; border:none; }
+.conf-ttl { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; }
+
+.status-pill { display:inline-flex; align-items:center; gap:7px; padding:7px 16px; border-radius:30px; font-size:12px; font-weight:600; margin-bottom:18px; }
+.status-pill.searching { background:rgba(215,38,56,0.1); color:var(--red); }
+.status-pill.found { background:var(--green-light); color:var(--green); }
+.blink { width:7px; height:7px; border-radius:50%; background:currentColor; animation:bl 1s ease infinite; }
+@keyframes bl { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.sum-card { background:var(--white); border-radius:18px; padding:18px; margin-bottom:14px; box-shadow:0 2px 12px rgba(0,0,0,0.055); border:1px solid var(--light2); }
+.rline { display:flex; gap:14px; padding:10px 0; border-bottom:1px solid var(--light); align-items:flex-start; }
+.rline:last-child { border-bottom:none; }
+.rdot { width:10px; height:10px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.rdot.s { background:var(--red); }
+.rdot.e { background:var(--dark); }
+.rt .rl { font-size:11px; color:var(--gray); }
+.rt .rv { font-size:14px; color:var(--dark); font-weight:500; margin-top:3px; }
+
+.price-card { background:var(--red); border-radius:18px; padding:22px; text-align:center; margin-bottom:14px; box-shadow:0 8px 28px rgba(215,38,56,0.32); }
+.price-big { font-family:'Syne',sans-serif; font-size:46px; font-weight:800; color:white; letter-spacing:-2px; }
+.price-sub { font-size:13px; color:rgba(255,255,255,0.6); margin-top:4px; }
+.pay-note { margin-top:10px; display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.85); font-size:12px; padding:6px 14px; border-radius:20px; font-weight:500; }
+
+.drv-card { background:var(--white); border-radius:18px; padding:16px 18px; display:flex; align-items:center; gap:14px; margin-bottom:14px; box-shadow:0 2px 12px rgba(0,0,0,0.055); border:1px solid var(--light2); display:none; }
+.drv-card.vis { display:flex; }
+.drv-av { width:50px; height:50px; background:var(--red-light); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.drv-info { flex:1; }
+.drv-nm { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--dark); }
+.drv-car { font-size:12px; color:var(--gray); margin-top:2px; }
+.drv-stars { font-size:12px; color:var(--red); margin-top:2px; }
+.call-btn { width:42px; height:42px; background:var(--green-light); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; flex-shrink:0; }
+.btn-out { width:100%; padding:15px; background:white; border:1.5px solid var(--light2); border-radius:14px; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--gray); cursor:pointer; margin-bottom:20px; }
+
+/* ---- DRIVER ---- */
+#driver-screen { background:var(--off-white); }
+.drv-hd { background:var(--red); padding:52px 24px 28px; position:relative; overflow:hidden; }
+.drv-hd::after { content:''; position:absolute; bottom:-22px; left:0; right:0; height:44px; background:var(--off-white); border-radius:44px 44px 0 0; }
+.drv-hd-row { display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1; }
+.drv-hd-left .dhl { color:rgba(255,255,255,0.65); font-size:13px; }
+.drv-hd-left .dhn { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; margin-top:2px; }
+.online-btn { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,0.18); padding:8px 14px; border-radius:20px; cursor:pointer; border:1px solid rgba(255,255,255,0.25); transition:background 0.2s; }
+.online-btn.off { background:rgba(0,0,0,0.15); }
+.odot { width:8px; height:8px; border-radius:50%; background:#4ADE80; animation:bl 2s ease infinite; }
+.odot.off { background:rgba(255,255,255,0.4); animation:none; }
+.otxt { font-size:12px; font-weight:700; color:white; }
+
+.earn-bar { background:var(--white); border-radius:18px; margin:30px 20px 0; padding:18px 20px; display:flex; align-items:center; gap:16px; box-shadow:0 4px 20px rgba(0,0,0,0.07); border:1px solid var(--light2); }
+.earn-n { font-family:'Syne',sans-serif; font-size:30px; font-weight:800; color:var(--red); letter-spacing:-1px; }
+.earn-l { font-size:12px; color:var(--gray); margin-top:2px; }
+.earn-ic { width:52px; height:52px; background:var(--red-light); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-left:auto; }
+
+.rides-section { flex:1; overflow-y:auto; padding:16px 20px 20px; }
+.rides-section::-webkit-scrollbar { display:none; }
+.sec-hd { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--gray); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; margin-top:8px; }
+
+.ride-card { background:var(--white); border-radius:18px; padding:16px 18px; margin-bottom:12px; border:1px solid var(--light2); box-shadow:0 2px 10px rgba(0,0,0,0.05); position:relative; overflow:hidden; animation:slide-up 0.35s ease; border-left:4px solid var(--red); }
+@keyframes slide-up { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+.new-b { position:absolute; top:12px; right:12px; background:var(--red); color:white; font-size:9px; font-weight:700; padding:3px 8px; border-radius:6px; animation:bl 1s ease infinite; letter-spacing:0.5px; text-transform:uppercase; }
+.rc-route { margin-bottom:12px; }
+.rc-stop { display:flex; align-items:center; gap:10px; padding:4px 0; }
+.sdot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.sdot.s { background:var(--red); }
+.sdot.e { background:var(--dark); }
+.stext { font-size:13px; color:var(--dark); }
+.rc-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.mchip { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; background:var(--off-white); border-radius:8px; font-size:12px; color:var(--dark); font-weight:500; border:1px solid var(--light2); }
+.mchip.pr { background:var(--red-light); color:var(--red); border-color:var(--red-mid); }
+.rc-acts { display:flex; gap:8px; margin-top:12px; }
+.btn-acc { flex:2; padding:12px; background:var(--red); border:none; border-radius:12px; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:white; cursor:pointer; box-shadow:0 4px 14px rgba(215,38,56,0.3); transition:transform 0.1s; }
+.btn-acc:active { transform:scale(0.97); }
+.btn-ign { flex:1; padding:12px; background:var(--off-white); border:1.5px solid var(--light2); border-radius:12px; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--gray); cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- SPLASH -->
+  <div class="screen active" id="splash">
+    <div class="splash-ring">🚕</div>
+    <div class="splash-logo">Djiboua Taxi</div>
+    <div class="splash-tagline">Votre taxi en un clic</div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <!-- ROLE SELECT -->
+  <div class="screen" id="role-select">
+    <div class="role-hero">
+      <div class="role-hero-glow"></div>
+      <div class="role-hero-emoji">🚕</div>
+      <h1>Bienvenue<br>sur Djiboua</h1>
+      <p>Rapide · Fiable · Abordable</p>
+    </div>
+    <div class="wave"></div>
+    <div class="role-btns">
+      <button class="role-btn client" onclick="showScreen('client-home')">
+        <div class="rb-icon">👤</div>
+        <div><div class="rb-t">Je suis client</div><div class="rb-s">Réserver un taxi maintenant</div></div>
+        <span class="rb-arr">›</span>
+      </button>
+      <button class="role-btn driver" onclick="showScreen('driver-screen')">
+        <div class="rb-icon">🚘</div>
+        <div><div class="rb-t">Je suis chauffeur</div><div class="rb-s">Voir les courses disponibles</div></div>
+        <span class="rb-arr">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CLIENT HOME -->
+  <div class="screen" id="client-home">
+    <div class="ch-header">
+      <div class="ch-row">
+        <div><div class="ch-greet">Bonjour 👋</div><div class="ch-title">Où allez-vous ?</div></div>
+        <div class="ch-av">👤</div>
+      </div>
+    </div>
+    <div class="scroll">
+      <!-- Map -->
+      <div class="map-box">
+        <div class="map-grid"></div>
+        <div class="map-rh"></div><div class="map-rv"></div><div class="map-rh2"></div>
+        <div class="map-pin">📍</div>
+        <div class="map-t1">🚕</div><div class="map-t2">🚕</div>
+        <div class="map-badge">📍 Ma position</div>
+        <div class="map-count">🚕 3 taxis proches</div>
+      </div>
+      <!-- Order -->
+      <div class="card">
+        <div class="card-lbl">Tarif de course</div>
+        <div class="price-row">
+          <div class="pchip sel" id="c500" onclick="selP(500)"><div class="pa">500</div><div class="pl">FCFA · Court</div></div>
+          <div class="pchip" id="c750" onclick="selP(750)"><div class="pa">750</div><div class="pl">FCFA · Moyen</div></div>
+          <div class="pchip" id="c1000" onclick="selP(1000)"><div class="pa">1 000</div><div class="pl">FCFA · Long</div></div>
+        </div>
+        <div class="fw"><span class="fi">📍</span><input class="finput" id="dep" type="text" placeholder="Votre position actuelle" value="Marché Central, Djiboua"></div>
+        <div class="fw"><span class="fi">🏁</span><input class="finput" id="dest" type="text" placeholder="Destination finale"></div>
+        <div class="bag-row" id="bagRow" onclick="togBag()">
+          <span class="bi">🧳</span>
+          <div class="bag-texts"><div class="bag-t">J'ai des bagages</div><div class="bag-s">Informer le chauffeur</div></div>
+          <div class="tgl" id="bagTgl"></div>
+        </div>
+        <button class="btn-main" onclick="bookRide()">🚕 &nbsp;Réserver maintenant</button>
+      </div>
+      <div class="card" style="display:flex;gap:12px;align-items:center;">
+        <div style="font-size:26px">💵</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--dark)">Paiement à l'arrivée</div><div style="font-size:12px;color:var(--gray);margin-top:2px">Payez en espèces quand le taxi arrive</div></div>
+      </div>
+      <div class="back-link"><span onclick="showScreen('role-select')">← Retour à l'accueil</span></div>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="screen" id="confirm-screen">
+    <div class="conf-top">
+      <div class="conf-top-row">
+        <button class="bk" onclick="showScreen('client-home')">←</button>
+        <div class="conf-ttl">Réservation</div>
+      </div>
+    </div>
+    <div class="scroll" style="padding-top:32px;">
+      <div class="status-pill searching" id="sPill"><div class="blink"></div>Recherche d'un taxi…</div>
+      <div class="sum-card">
+        <div class="rline"><div class="rdot s"></div><div class="rt"><div class="rl">Départ</div><div class="rv" id="cfDep">—</div></div></div>
+        <div class="rline"><div class="rdot e"></div><div class="rt"><div class="rl">Destination</div><div class="rv" id="cfDest">—</div></div></div>
+        <div class="rline" id="cfBag" style="display:none"><div style="font-size:16px">🧳</div><div class="rt"><div class="rl">Bagages</div><div class="rv">Oui — chauffeur informé</div></div></div>
+      </div>
+      <div class="price-card">
+        <div class="price-big" id="cfPrice">500 FCFA</div>
+        <div class="price-sub">Tarif convenu pour cette course</div>
+        <div class="pay-note">💵 Paiement en espèces à l'arrivée du taxi</div>
+      </div>
+      <div class="drv-card" id="drvCard">
+        <div class="drv-av">👨‍✈️</div>
+        <div class="drv-info">
+          <div class="drv-nm">Kouamé Didier</div>
+          <div class="drv-car">🚗 Toyota Corolla · AB-2847</div>
+          <div class="drv-stars">★★★★★ 4.9</div>
+        </div>
+        <div class="call-btn">📞</div>
+      </div>
+      <button class="btn-out" onclick="showScreen('client-home')">✕ &nbsp;Annuler la course</button>
+    </div>
+  </div>
+
+  <!-- DRIVER -->
+  <div class="screen" id="driver-screen">
+    <div class="drv-hd">
+      <div class="drv-hd-row">
+        <div class="drv-hd-left"><div class="dhl">Bon travail 👋</div><div class="dhn">Konan Emmanuel</div></div>
+        <div class="online-btn" id="oBtnEl" onclick="togOnline()">
+          <div class="odot" id="oDot"></div>
+          <span class="otxt" id="oTxt">En ligne</span>
+        </div>
+      </div>
+    </div>
+    <div class="earn-bar">
+      <div><div class="earn-n">3 500 FCFA</div><div class="earn-l">Gains du jour · 4 courses</div></div>
+      <div class="earn-ic">💰</div>
+    </div>
+    <div class="rides-section">
+      <div class="sec-hd">Courses disponibles</div>
+      <div class="ride-card" id="r1">
+        <div class="new-b">NOUVEAU</div>
+        <div class="rc-route">
+          <div class="rc-stop"><div class="sdot s"></div><div class="stext">Marché Central, Djiboua</div></div>
+          <div style="width:8px;display:flex;justify-content:center;padding:2px 0"><div style="width:1px;height:12px;background:var(--light2);margin-left:3px"></div></div>
+          <div class="rc-stop"><div class="sdot e"></div><div class="stext">École Primaire du Centre</div></div>
+        </div>
+        <div class="rc-meta">
+          <div class="mchip pr">💰 500 FCFA</div>
+          <div class="mchip">👤 1 passager</div>
+          <div class="mchip">📍 ~200m</div>
+        </div>
+        <div class="rc-acts">
+          <button class="btn-acc" onclick="accRide(this)">✓ &nbsp;Accepter</button>
+          <button class="btn-ign" onclick="ignRide(this)">Ignorer</button>
+        </div>
+      </div>
+      <div class="ride-card" id="r2">
+        <div class="rc-route">
+          <div class="rc-stop"><div class="sdot s"></div><div class="stext">Quartier Résidentiel Nord</div></div>
+          <div style="width:8px;display:flex;justify-content:center;padding:2px 0"><div style="width:1px;height:12px;background:var(--light2);margin-left:3px"></div></div>
+          <div class="rc-stop"><div class="sdot e"></div><div class="stext">Hôpital Régional</div></div>
+        </div>
+        <div class="rc-meta">
+          <div class="mchip pr">💰 1 000 FCFA</div>
+          <div class="mchip">🧳 Bagages</div>
+          <div class="mchip">📍 ~500m</div>
+        </div>
+        <div class="rc-acts">
+          <button class="btn-acc" onclick="accRide(this)">✓ &nbsp;Accepter</button>
+          <button class="btn-ign" onclick="ignRide(this)">Ignorer</button>
+        </div>
+      </div>
+      <div class="ride-card" id="r3">
+        <div class="rc-route">
+          <div class="rc-stop"><div class="sdot s"></div><div class="stext">Gare Routière de Djiboua</div></div>
+          <div style="width:8px;display:flex;justify-content:center;padding:2px 0"><div style="width:1px;height:12px;background:var(--light2);margin-left:3px"></div></div>
+          <div class="rc-stop"><div class="sdot e"></div><div class="stext">Zone Commerciale Sud</div></div>
+        </div>
+        <div class="rc-meta">
+          <div class="mchip pr">💰 750 FCFA</div>
+          <div class="mchip">👤 1 passager</div>
+          <div class="mchip">📍 ~1.2km</div>
+        </div>
+        <div class="rc-acts">
+          <button class="btn-acc" onclick="accRide(this)">✓ &nbsp;Accepter</button>
+          <button class="btn-ign" onclick="ignRide(this)">Ignorer</button>
+        </div>
+      </div>
+      <div class="back-link"><span onclick="showScreen('role-select')">← Retour à l'accueil</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let price=500, bag=false, online=true;
+setTimeout(()=>showScreen('role-select'),2500);
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function selP(p){ price=p; [500,750,1000].forEach(v=>document.getElementById('c'+v).classList.toggle('sel',v===p)); }
+function togBag(){ bag=!bag; document.getElementById('bagTgl').classList.toggle('on',bag); document.getElementById('bagRow').classList.toggle('on',bag); }
+function bookRide(){
+  const d=document.getElementById('dep').value||'Marché Central, Djiboua';
+  const ds=document.getElementById('dest').value||'Destination non précisée';
+  document.getElementById('cfDep').textContent=d;
+  document.getElementById('cfDest').textContent=ds;
+  document.getElementById('cfPrice').textContent=price.toLocaleString('fr')+' FCFA';
+  document.getElementById('cfBag').style.display=bag?'flex':'none';
+  document.getElementById('drvCard').classList.remove('vis');
+  document.getElementById('sPill').className='status-pill searching';
+  document.getElementById('sPill').innerHTML='<div class="blink"></div>Recherche d\'un taxi…';
+  showScreen('confirm-screen');
+  setTimeout(()=>{
+    document.getElementById('sPill').className='status-pill found';
+    document.getElementById('sPill').innerHTML='<div class="blink"></div>Taxi trouvé !';
+    document.getElementById('drvCard').classList.add('vis');
+  },3000);
+}
+function togOnline(){
+  online=!online;
+  document.getElementById('oDot').className='odot'+(online?'':' off');
+  document.getElementById('oTxt').textContent=online?'En ligne':'Hors ligne';
+  document.getElementById('oBtnEl').classList.toggle('off',!online);
+}
+function accRide(btn){
+  const c=btn.closest('.ride-card');
+  c.style.borderLeftColor='var(--green)';
+  c.style.background='var(--green-light)';
+  c.querySelector('.rc-acts').innerHTML='<div style="width:100%;text-align:center;font-weight:700;color:var(--green);font-size:14px;padding:8px 0">✓ Course acceptée — En route !</div>';
+  const b=c.querySelector('.new-b'); if(b) b.remove();
+}
+function ignRide(btn){
+  const c=btn.closest('.ride-card');
+  c.style.opacity='0'; c.style.transform='translateX(40px)'; c.style.transition='all 0.3s ease';
+  setTimeout(()=>c.remove(),300);
+}
+</script>
+</body>
+</html>
